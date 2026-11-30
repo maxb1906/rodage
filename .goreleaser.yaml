@@ -1,0 +1,57 @@
+# GoReleaser — publication des binaires dans les GitHub Releases à chaque tag vX.Y.Z.
+# Même forme que le reste de la suite : une archive rodage_<version>_windows_<arch>.zip
+# avec l'exe, LICENSE et les README, et SHA256SUMS.
+version: 2
+project_name: rodage
+dist: dist-goreleaser
+
+before:
+  hooks:
+    # Interface graphique embarquée (frontend/dist) et ressources Windows (icône, manifeste, version).
+    - make frontend
+    - go run ./tools/winres -version {{ .Version }} -name "Rodage" -exe rodage -desc "Rodage - hardware load and stability tester"
+
+builds:
+  - id: rodage
+    main: .
+    binary: rodage
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    tags: [desktop, production]
+    ldflags: ["-s -w -X main.version={{ .Version }} -H windowsgui"]
+    targets: [windows_amd64, windows_arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+  - id: rodage-cli
+    main: ./cmd/rodage-cli
+    binary: rodage-cli
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    targets: [windows_amd64, windows_arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: rodage
+    ids: [rodage, rodage-cli]
+    name_template: "rodage_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [zip]
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: SHA256SUMS
+  algorithm: sha256
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^ci:"]
+
+release:
+  draft: false
+  prerelease: auto
+  name_template: "Rodage {{ .Version }}"
+  footer: |
+    **Windows** : téléchargez `rodage_{{ .Version }}_windows_amd64.zip` (ou `windows_arm64`), décompressez-le et double-cliquez sur `rodage.exe` (interface graphique) ; `rodage-cli.exe` est la version ligne de commande.
+    L'exécutable n'est pas encore signé : Windows SmartScreen peut afficher un avertissement (« Informations complémentaires » → « Exécuter quand même »).
+    Vérifiez l'intégrité avec `SHA256SUMS`.

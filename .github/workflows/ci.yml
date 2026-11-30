@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      # Interface graphique embarquée dans l'exe (go:embed), requise par go vet et go test.
+      - run: make frontend
+      - name: gofmt
+        if: runner.os == 'Linux'
+        shell: bash
+        run: test -z "$(gofmt -l $(git ls-files '*.go'))" || { gofmt -l $(git ls-files '*.go'); exit 1; }
+      - run: go vet ./...
+      - name: go vet (GOOS=windows, balises Wails, amd64 et arm64)
+        if: runner.os == 'Linux'
+        run: |
+          GOOS=windows GOARCH=amd64 go vet -tags desktop,production ./...
+          GOOS=windows GOARCH=arm64 go vet -tags desktop,production ./...
+      - run: go test ./...
+
+  build:
+    name: Build (windows/amd64, windows/arm64)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: make build-all
+      - name: SHA-256
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rodage-binaries
+          path: dist/
+          if-no-files-found: error
+      - name: Vérification de la configuration GoReleaser (à blanc)
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "v2.20.1"
+          args: release --snapshot --clean --skip=publish
+
+  smoke-windows:
+    name: Lancement de l'exe Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: rodage-binaries
+          path: dist
+      - name: Version
+        shell: pwsh
+        run: |
+          # Exe du sous-système graphique : la sortie redirigée fait attendre PowerShell.
+          $out = & ./dist/rodage-cli-windows-amd64.exe version | Out-String
+          Write-Output $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($out -notmatch '(?i)roda') { Write-Error "sortie inattendue : $out"; exit 1 }
