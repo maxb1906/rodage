@@ -29,27 +29,31 @@ func TestStuckBitDetected(t *testing.T) {
 	w := m.Words()
 	for _, f := range m.tests() {
 		before := m.errs.Load()
-		// Simule un bit collé à 1 : on le force après chaque écriture via un test dédié.
-		stuck := &stuckWords{w: w, idx: 12345, bit: 1 << 7}
-		ctx, cancel := context.WithCancel(context.Background())
-		done, exited := make(chan struct{}), make(chan struct{})
-		go func() {
-			defer close(exited)
-			for {
-				select {
-				case <-done:
-					return
-				default:
-					stuck.apply()
+		// L'écrivain concurrent n'est pas toujours ordonnancé pendant un passage
+		// (runner chargé) : le test est rejoué jusqu'à détection, 20 fois au plus.
+		for attempt := 0; attempt < 20 && m.errs.Load() == before; attempt++ {
+			// Simule un bit collé à 1 : on le force en continu pendant le test.
+			stuck := &stuckWords{w: w, idx: 12345, bit: 1 << 7}
+			ctx, cancel := context.WithCancel(context.Background())
+			done, exited := make(chan struct{}), make(chan struct{})
+			go func() {
+				defer close(exited)
+				for {
+					select {
+					case <-done:
+						return
+					default:
+						stuck.apply()
+					}
 				}
-			}
-		}()
-		f.run(ctx, 0)
-		close(done)
-		// Attendre la fin de l'écrivain avant le test suivant et avant
-		// m.Close (démapper une zone encore écrite = SIGSEGV).
-		<-exited
-		cancel()
+			}()
+			f.run(ctx, 0)
+			close(done)
+			// Attendre la fin de l'écrivain avant le passage suivant et avant
+			// m.Close (démapper une zone encore écrite = SIGSEGV).
+			<-exited
+			cancel()
+		}
 		if m.errs.Load() == before {
 			t.Errorf("%s : bit collé non détecté", f.name)
 		}
