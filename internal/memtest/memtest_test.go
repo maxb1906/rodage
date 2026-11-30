@@ -32,8 +32,9 @@ func TestStuckBitDetected(t *testing.T) {
 		// Simule un bit collé à 1 : on le force après chaque écriture via un test dédié.
 		stuck := &stuckWords{w: w, idx: 12345, bit: 1 << 7}
 		ctx, cancel := context.WithCancel(context.Background())
-		done := make(chan struct{})
+		done, exited := make(chan struct{}), make(chan struct{})
 		go func() {
+			defer close(exited)
 			for {
 				select {
 				case <-done:
@@ -45,6 +46,9 @@ func TestStuckBitDetected(t *testing.T) {
 		}()
 		f.run(ctx, 0)
 		close(done)
+		// Attendre la fin de l'écrivain avant le test suivant et avant
+		// m.Close (démapper une zone encore écrite = SIGSEGV).
+		<-exited
 		cancel()
 		if m.errs.Load() == before {
 			t.Errorf("%s : bit collé non détecté", f.name)
