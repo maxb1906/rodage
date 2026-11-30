@@ -85,3 +85,21 @@ jobs:
           Write-Output $out
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($out -notmatch '(?i)roda') { Write-Error "sortie inattendue : $out"; exit 1 }
+
+  suite-windows:
+    name: Contrat suite (Windows, exe compilé)
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v8
+        with:
+          name: rodage-binaries
+          path: dist
+      - name: Kit de conformité de la suite (suitecheck, exécution réelle)
+        shell: pwsh
+        run: go run github.com/maxb1906/socle/cmd/suitecheck -tool rodage  -- ./dist/rodage-cli-windows-amd64.exe

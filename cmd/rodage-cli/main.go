@@ -31,6 +31,8 @@ import (
 	"github.com/maxb1906/rodage/internal/safety"
 	"github.com/maxb1906/rodage/internal/sensors"
 	"github.com/maxb1906/rodage/internal/sysinfo"
+
+	"github.com/maxb1906/socle/suite"
 )
 
 const (
@@ -50,6 +52,9 @@ func main() {
 	cmd, args := os.Args[1], os.Args[2:]
 	var code int
 	switch cmd {
+	case "suite":
+		// Mode suite (console Géomètre) : événements NDJSON, aucune question.
+		code = suite.Main(args, suiteTool{}, os.Stdout, os.Stderr)
 	case "info":
 		code = cmdInfo(args)
 	case "bench":

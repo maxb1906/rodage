@@ -125,3 +125,7 @@ Le moteur (`internal/`) ne dépend jamais de Wails : la CLI et la GUI appellent 
 - **Reports**: JSON + HTML + PDF with SMBIOS serial, detected configuration, sensor confidence level, charts and a plain-language verdict; before/after comparison; local reference database.
 
 Run `rodage-cli help` for the commands, or start the GUI. See the French sections above for build instructions and details; command-line flags and outputs are the same in both languages (`--lang en`).
+
+## Mode suite (console Géomètre)
+
+`rodage-cli suite info --json` et `rodage-cli suite run --profile <id> --out <dossier> --data <dossier>` implémentent le [contrat suite v1](https://github.com/maxb1906/socle/blob/main/CONTRACT.md) : aucune fenêtre, événements NDJSON sur la sortie standard, rapports natifs et `result.json` dans `--out`, codes de sortie 0 à 4. C'est ainsi que la console [Géomètre](https://github.com/maxb1906/geometre) pilote l'outil, en local ou à distance. La conformité est vérifiée en CI par le kit du socle.
