@@ -1,4 +1,4 @@
-// Package i18n fournit les textes de Rodage en français et en anglais.
+// Package i18n fournit les textes de Rodage en français, néerlandais et anglais.
 package i18n
 
 import (
@@ -12,6 +12,7 @@ type Lang string
 
 const (
 	FR Lang = "fr"
+	NL Lang = "nl"
 	EN Lang = "en"
 )
 
@@ -20,6 +21,9 @@ func Parse(s string) Lang {
 	s = strings.ToLower(s)
 	if strings.HasPrefix(s, "fr") {
 		return FR
+	}
+	if strings.HasPrefix(s, "nl") {
+		return NL
 	}
 	return EN
 }
@@ -44,8 +48,14 @@ func T(l Lang, key string, args ...any) string {
 		return key
 	}
 	s := m[0]
-	if l == EN {
+	switch l {
+	case EN:
 		s = m[1]
+	case NL:
+		s = m[1]
+		if v, ok := catalogNL[key]; ok {
+			s = v
+		}
 	}
 	if len(args) > 0 {
 		return fmt.Sprintf(s, args...)

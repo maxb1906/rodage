@@ -94,6 +94,7 @@ function render() {
       `<button class="nav ${S.view === v ? 'on' : ''}" data-view="${v}">${esc(t('nav.' + v))}${v === 'server' && S.server ? ' <span class="dot"></span>' : ''}</button>`).join('')}</nav>
     <div class="lang">
       <button data-lang="fr" class="${lang() === 'fr' ? 'on' : ''}">FR</button>
+      <button data-lang="nl" class="${lang() === 'nl' ? 'on' : ''}">NL</button>
       <button data-lang="en" class="${lang() === 'en' ? 'on' : ''}">EN</button>
     </div>
     <div class="ver">v${esc(S.machine?.version ?? '')} · GPL-3.0</div>
@@ -458,7 +459,7 @@ setInterval(() => { if (S.stage === 'running') updateLive(); }, 1000);
 (async () => {
   render();
   const m = await App.GetMachine() as any;
-  setLang((m.lang === 'en' ? 'en' : 'fr') as Lang);
+  setLang((m.lang === 'en' || m.lang === 'nl' ? m.lang : 'fr') as Lang);
   S.machine = m;
   S.server = await App.ServerRunning();
   if (await App.IsRunning()) { S.stage = 'running'; S.run.start = Date.now(); }

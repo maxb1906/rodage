@@ -10,8 +10,16 @@ func TestT(t *testing.T) {
 		t.Fatal()
 	}
 	for k, v := range catalog {
-		if v[0] == "" || v[1] == "" {
+		if v[0] == "" || v[1] == "" || catalogNL[k] == "" {
 			t.Errorf("traduction manquante : %s", k)
 		}
+	}
+	for k := range catalogNL {
+		if _, ok := catalog[k]; !ok {
+			t.Errorf("clé néerlandaise inconnue : %s", k)
+		}
+	}
+	if Parse("nl_BE") != NL || T(NL, "verdict.pass") != "Geslaagd" {
+		t.Fatal("néerlandais")
 	}
 }

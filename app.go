@@ -137,7 +137,7 @@ func localAddresses() []string {
 	return out
 }
 
-// SetLang change la langue de l'interface (fr / en).
+// SetLang change la langue de l'interface (fr / nl / en).
 func (a *App) SetLang(l string) { a.lang = i18n.Parse(l) }
 
 // GetMachine renvoie la configuration détectée.

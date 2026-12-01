@@ -173,7 +173,7 @@ Commandes :
   version                  version de Rodage
 
 « rodage-cli <commande> -h » détaille les options.
-Codes de sortie : 0 réussi, 1 échoué, 2 incomplet, 3 erreur d'utilisation.`, `Rodage — hardware load and stability tester.
+Codes de sortie : 0 réussi, 1 réussi avec réserves, 2 échoué, 3 erreur d'exécution, 4 incomplet, 7 erreur d'utilisation.`, `Rodage — hardware load and stability tester.
 
 Usage: rodage-cli <command> [options]
 
@@ -189,7 +189,7 @@ Commands:
   version                  Rodage version
 
 "rodage-cli <command> -h" lists the options.
-Exit codes: 0 passed, 1 failed, 2 incomplete, 3 usage error.`},
+Exit codes: 0 passed, 1 passed with warnings, 2 failed, 3 execution error, 4 incomplete, 7 usage error.`},
 	"cli.saved":      {"Rapport enregistré : %s", "Report saved: %s"},
 	"cli.stopping":   {"Arrêt en cours… (Ctrl+C à nouveau pour quitter immédiatement)", "Stopping… (Ctrl+C again to quit immediately)"},
 	"cli.raw.warn":   {"ATTENTION : le mode brut EFFACE TOUT le contenu de %s (%s, %s, n° de série %s).", "WARNING: raw mode ERASES ALL data on %s (%s, %s, serial %s)."},

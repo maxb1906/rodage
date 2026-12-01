@@ -32,14 +32,19 @@ import (
 	"github.com/maxb1906/rodage/internal/sensors"
 	"github.com/maxb1906/rodage/internal/sysinfo"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
+// Codes de sortie du contrat v2 des suites : 0 réussi, 1 réussi avec
+// réserves, 2 échoué, 3 erreur d'exécution, 4 incomplet (interrompu ou arrêt
+// de sûreté), 7 mauvaise utilisation.
 const (
-	exitPass       = 0
-	exitFail       = 1
-	exitIncomplete = 2
-	exitUsage      = 3
+	exitPass       = suite.ExitOK
+	exitWarn       = suite.ExitWarn
+	exitFail       = suite.ExitFail
+	exitError      = suite.ExitError
+	exitIncomplete = suite.ExitInterrupted
+	exitUsage      = suite.ExitUsage
 )
 
 var lang = i18n.Detect()
@@ -84,7 +89,7 @@ func main() {
 
 func fatal(err error) int {
 	fmt.Fprintln(os.Stderr, "rodage:", err)
-	return exitUsage
+	return exitError
 }
 
 func newFlags(name string) *flag.FlagSet {
@@ -300,6 +305,8 @@ func cmdRun(mode string, args []string) int {
 		return exitFail
 	case report.Incomplete:
 		return exitIncomplete
+	case report.Warn:
+		return exitWarn
 	}
 	return exitPass
 }
@@ -485,7 +492,7 @@ func cmdReport(args []string) int {
 	html := fs.String("html", "", "fichier HTML à produire")
 	pdf := fs.String("pdf", "", "fichier PDF à produire")
 	if err := fs.Parse(reorder(args)); err != nil || fs.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage : rodage-cli report [-html f.html] [-pdf f.pdf] [-lang fr|en] rapport.json")
+		fmt.Fprintln(os.Stderr, "usage : rodage-cli report [-html f.html] [-pdf f.pdf] [-lang fr|nl|en] rapport.json")
 		return exitUsage
 	}
 	r, err := report.Load(fs.Arg(0))
