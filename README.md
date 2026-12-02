@@ -1,5 +1,9 @@
 # Rodage
 
+> **Suite [Casse](https://github.com/maxb1906/casse)** — suite de dépannage — impression, périphériques, écrans, connectivité, trafic, matériel, lenteurs (anciennement dans Géomètre). Piloté par la console `casse.exe` (profils « Poste lent / instable », « Matériel / stabilité ») ; reste utilisable seul. Contrat commun des suites : [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
+> **[Casse](https://github.com/maxb1906/casse) suite** — troubleshooting suite — printing, peripherals, displays, connectivity, traffic, hardware, slowness (formerly in Géomètre). Driven by the `casse.exe` console (“Slow / unstable computer”, “Hardware / stability” profiles); still usable on its own. Common suite contract: [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
 **Testeur de charge et de stabilité matériel portable** : valider une machine neuve, reconditionnée ou instable avant de s'en servir.
 Windows et Linux, x64 et ARM64. Un seul binaire, aucun pilote embarqué, aucune télémétrie. Licence GPL-3.0.
 
