@@ -102,4 +102,4 @@ jobs:
           path: dist
       - name: Kit de conformité de la suite (suitecheck, exécution réelle)
         shell: pwsh
-        run: go run github.com/maxb1906/socle/cmd/suitecheck -tool rodage  -- ./dist/rodage-cli-windows-amd64.exe
+        run: go run github.com/maxb1906/socle/v2/cmd/suitecheck -tool rodage  -- ./dist/rodage-cli-windows-amd64.exe
