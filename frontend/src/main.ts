@@ -3,10 +3,11 @@ import { t, setLang, lang, Lang } from './i18n';
 import { LiveChart } from './chart';
 import * as App from '../wailsjs/go/main/App';
 import { EventsOn } from '../wailsjs/runtime/runtime';
+import { atelierView, atelierMount, atelierLeave } from './atelier';
 
 // ---------- État ----------
 
-type View = 'test' | 'reports' | 'compare' | 'server' | 'machine';
+type View = 'test' | 'atelier' | 'reports' | 'compare' | 'server' | 'machine';
 type Stage = 'setup' | 'running' | 'result';
 
 interface Finding { sev: string; comp: string; text: string }
@@ -90,7 +91,7 @@ function render() {
   $('#app').innerHTML = `
   <aside>
     <div class="brand">${logo()}<div><b>Rodage</b><small>${esc(t('tagline'))}</small></div></div>
-    <nav>${(['test', 'reports', 'compare', 'server', 'machine'] as View[]).map(v =>
+    <nav>${(['test', 'atelier', 'reports', 'compare', 'server', 'machine'] as View[]).map(v =>
       `<button class="nav ${S.view === v ? 'on' : ''}" data-view="${v}">${esc(t('nav.' + v))}${v === 'server' && S.server ? ' <span class="dot"></span>' : ''}</button>`).join('')}</nav>
     <div class="lang">
       <button data-lang="fr" class="${lang() === 'fr' ? 'on' : ''}">FR</button>
@@ -101,11 +102,13 @@ function render() {
   </aside>
   <main>${S.error ? `<div class="banner fail">${esc(t('error'))} : ${esc(S.error)} <button class="link" data-act="dismiss">×</button></div>` : ''}${body()}</main>`;
   if (S.view === 'test' && S.stage === 'running') mountCharts();
+  if (S.view === 'atelier') atelierMount();
 }
 
 function body(): string {
   switch (S.view) {
     case 'test': return S.stage === 'setup' ? setupView() : S.stage === 'running' ? runningView() : resultView();
+    case 'atelier': return atelierView();
     case 'reports': return reportsView();
     case 'compare': return compareView();
     case 'server': return serverView();
@@ -404,6 +407,7 @@ document.addEventListener('click', e => {
   const el = (e.target as HTMLElement).closest('button') as HTMLElement | null;
   if (!el) return;
   if (el.dataset.view) {
+    if (S.view === 'atelier' && el.dataset.view !== 'atelier') atelierLeave();
     S.view = el.dataset.view as View;
     if (S.view === 'reports') refreshReports();
     render();
@@ -450,6 +454,7 @@ document.addEventListener('input', e => {
 // ---------- Démarrage ----------
 
 EventsOn('rodage:event', (e: EngineEvent) => { if (S.stage === 'running') onEvent(e); });
+window.addEventListener('rodage:show', (e: Event) => { S.result = (e as CustomEvent).detail; S.view = 'test'; S.stage = 'result'; render(); });
 EventsOn('rodage:done', (v: ReportView) => { S.result = v; S.stage = 'result'; S.view = 'test'; render(); });
 EventsOn('rodage:error', (m: string) => { S.error = m; if (S.stage === 'running') S.stage = 'setup'; render(); });
 EventsOn('rodage:server', (on: boolean) => { S.server = on; render(); });

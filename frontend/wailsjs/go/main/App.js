@@ -89,3 +89,31 @@ export function StopServer() {
 export function ValidatePlan(arg1) {
   return window['go']['main']['App']['ValidatePlan'](arg1);
 }
+
+export function GPUInventory() {
+  return window['go']['main']['App']['GPUInventory']();
+}
+
+export function GPUVerify(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['GPUVerify'](arg1, arg2, arg3, arg4);
+}
+
+export function BatteryRead() {
+  return window['go']['main']['App']['BatteryRead']();
+}
+
+export function StartBatteryTest(arg1, arg2, arg3) {
+  return window['go']['main']['App']['StartBatteryTest'](arg1, arg2, arg3);
+}
+
+export function StopBatteryTest() {
+  return window['go']['main']['App']['StopBatteryTest']();
+}
+
+export function BatteryResult() {
+  return window['go']['main']['App']['BatteryResult']();
+}
+
+export function SaveWorkshop(arg1) {
+  return window['go']['main']['App']['SaveWorkshop'](arg1);
+}

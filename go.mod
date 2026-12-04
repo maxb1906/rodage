@@ -10,6 +10,8 @@ require (
 	golang.org/x/term v0.48.0
 )
 
+require github.com/yusufpapurcu/wmi v1.2.4 // indirect
+
 require (
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3 // indirect
 	github.com/bep/debounce v1.2.1 // indirect

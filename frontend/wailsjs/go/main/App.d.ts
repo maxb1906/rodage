@@ -46,3 +46,17 @@ export function StopRun():Promise<void>;
 export function StopServer():Promise<void>;
 
 export function ValidatePlan(arg1:engine.Plan):Promise<string>;
+
+export function GPUInventory():Promise<Array<any>>;
+
+export function GPUVerify(arg1:number,arg2:number,arg3:number,arg4:string):Promise<number>;
+
+export function BatteryRead():Promise<any>;
+
+export function StartBatteryTest(arg1:number,arg2:number,arg3:boolean):Promise<void>;
+
+export function StopBatteryTest():Promise<void>;
+
+export function BatteryResult():Promise<any>;
+
+export function SaveWorkshop(arg1:any):Promise<any>;

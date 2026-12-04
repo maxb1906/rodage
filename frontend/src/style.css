@@ -121,3 +121,11 @@ pre.logbox { background: #1d2433; color: #c3cbdb; padding: 12px; border-radius: 
 .toast { position: fixed; bottom: 18px; right: 18px; background: #1d2433; color: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 4px 16px #0003; }
 
 @media (max-width: 1000px) { .cards.four, .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+/* Atelier */
+.atl-dev{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:.6em 0;padding:.4em 0;border-bottom:1px solid rgba(127,127,127,.2)}
+.atl-dev b{min-width:11em}
+.atl-dev input{flex:1;min-width:8em}
+.atl-meter{width:240px;height:12px;background:rgba(127,127,127,.25);border-radius:6px;overflow:hidden}
+.atl-meter i{display:block;height:100%;width:0;background:#5c7cfa}
+.atl-full{position:fixed;inset:0;z-index:9999;cursor:pointer}

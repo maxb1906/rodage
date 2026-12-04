@@ -2,6 +2,7 @@ export type Lang = 'fr' | 'nl' | 'en';
 
 const dict: Record<string, [string, string]> = {
   'nav.test': ['Tester', 'Test'],
+  'nav.atelier': ['Atelier', 'Workshop'],
   'nav.reports': ['Rapports', 'Reports'],
   'nav.compare': ['Comparer', 'Compare'],
   'nav.server': ['Serveur réseau', 'Network server'],
@@ -116,6 +117,7 @@ const dict: Record<string, [string, string]> = {
 // Néerlandais (contrat v2 des suites) ; repli sur l'anglais.
 const nl: Record<string, string> = {
   "nav.test": "Testen",
+  "nav.atelier": "Werkplaats",
   "nav.reports": "Rapporten",
   "nav.compare": "Vergelijken",
   "nav.server": "Netwerkserver",

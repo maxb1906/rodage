@@ -4,6 +4,8 @@ package report
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/maxb1906/rodage/internal/battery"
+	"github.com/maxb1906/rodage/internal/gpu"
 	"os"
 	"time"
 
@@ -83,6 +85,9 @@ type Report struct {
 	RAM         *RAMSection      `json:"ram,omitempty"`
 	Disks       []disk.Result    `json:"disks,omitempty"`
 	Net         *netbench.Result `json:"net,omitempty"`
+	GPU         *gpu.Result      `json:"gpu,omitempty"`
+	Battery     *battery.Result  `json:"battery,omitempty"`
+	Devices     []Device         `json:"devices,omitempty"`
 	Errors      []string         `json:"errors,omitempty"` // échecs de lancement d'un test
 	Safety      []safety.Event   `json:"safety,omitempty"`
 	Phases      []Phase          `json:"phases"`
@@ -92,6 +97,13 @@ type Report struct {
 	Findings    []Finding        `json:"findings"`
 	Limitations []string         `json:"limitations"` // clés i18n
 	References  []RefComparison  `json:"references,omitempty"`
+}
+
+// Device est un périphérique testé à la main dans l'interface (atelier).
+type Device struct {
+	ID     string `json:"id"`     // webcam, mic, speakers, keyboard, pixels
+	Status string `json:"status"` // ok, fail, skip
+	Note   string `json:"note,omitempty"`
 }
 
 // RefComparison compare un score à la base locale de références.

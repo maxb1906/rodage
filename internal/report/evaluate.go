@@ -298,6 +298,9 @@ func (r *Report) Evaluate() {
 	for _, rc := range r.References {
 		add(SevInfo, "system", "f.ref", rc.Name, rc.DeltaPct, rc.Count)
 	}
+	if r.workshop(add) {
+		incomplete = true
+	}
 	if len(r.Errors) > 0 {
 		incomplete = true
 	}
@@ -305,7 +308,11 @@ func (r *Report) Evaluate() {
 	if !r.System.Admin {
 		r.Limitations = append(r.Limitations, "lim.noadmin")
 	}
-	r.Limitations = append(r.Limitations, fmt.Sprintf("lim.sensors%d", r.Sensors.Level))
+	if r.Mode != "atelier" {
+		r.Limitations = append(r.Limitations, fmt.Sprintf("lim.sensors%d", r.Sensors.Level))
+	} else {
+		r.Limitations = append(r.Limitations, "lim.atelier")
+	}
 
 	r.Verdict = Pass
 	for _, f := range r.Findings {
@@ -345,6 +352,10 @@ func (f Finding) Text(l i18n.Lang) string {
 			if v, ok := args[i].(float64); ok {
 				args[i] = int64(v)
 			}
+		case "s":
+			if k, ok := args[i].(string); ok && strings.HasPrefix(k, "dev.") && i18n.Has(k) {
+				args[i] = i18n.T(l, k) // nom de périphérique traduit au rendu
+			}
 		case "f":
 			switch v := args[i].(type) {
 			case int:
@@ -358,4 +369,61 @@ func (f Finding) Text(l i18n.Lang) string {
 		i++
 	}
 	return i18n.T(l, f.Key, args...)
+}
+
+// Seuils de l'atelier.
+const (
+	WearWarn     = 20.0 // % d'usure de la batterie
+	WearFail     = 40.0
+	GaugeDiffPct = 15.0 // écart capacité mesurée / annoncée
+)
+
+// workshop évalue les tests d'atelier (GPU, batterie, périphériques) ;
+// renvoie vrai si un test a été interrompu.
+func (r *Report) workshop(add func(Severity, string, string, ...any)) bool {
+	stopped := false
+	if g := r.GPU; g != nil && g.Ran {
+		switch {
+		case g.Lost:
+			add(SevFail, "gpu", "f.gpu.lost")
+		case g.BadChecks > 0:
+			add(SevFail, "gpu", "f.gpu.render", g.BadChecks, g.Checks, g.BadPixels)
+		case g.Error != "":
+			add(SevWarn, "gpu", "f.gpu.error", g.Error)
+		default:
+			add(SevOK, "gpu", "f.gpu.ok", int(g.Seconds), g.FPS, g.Checks)
+		}
+	}
+	if b := r.Battery; b != nil {
+		switch {
+		case b.WearPct >= WearFail:
+			add(SevFail, "battery", "f.bat.wear", b.WearPct, b.FullMWh/1000, b.DesignMWh/1000)
+		case b.WearPct >= WearWarn:
+			add(SevWarn, "battery", "f.bat.wear", b.WearPct, b.FullMWh/1000, b.DesignMWh/1000)
+		case b.FullMWh > 0:
+			add(SevOK, "battery", "f.bat.health", b.WearPct)
+		}
+		if b.EnergyMWh > 0 {
+			add(SevInfo, "battery", "f.bat.run", b.Minutes, b.AvgW, b.RuntimeMin)
+		}
+		if b.RealCapMWh > 0 && b.FullMWh > 0 {
+			d := 100 * float64(b.RealCapMWh-b.FullMWh) / float64(b.FullMWh)
+			if d < -GaugeDiffPct || d > GaugeDiffPct {
+				add(SevWarn, "battery", "f.bat.gauge", b.RealCapMWh/1000, b.FullMWh/1000)
+			}
+		}
+		if b.Stop == "ac" || b.Stop == "user" || b.Stop == "error" {
+			add(SevInfo, "battery", "f.bat.stop."+b.Stop)
+			stopped = true
+		}
+	}
+	for _, d := range r.Devices {
+		switch d.Status {
+		case "ok":
+			add(SevOK, "device", "f.dev.ok", "dev."+d.ID)
+		case "fail":
+			add(SevFail, "device", "f.dev.fail", "dev."+d.ID, d.Note)
+		}
+	}
+	return stopped
 }

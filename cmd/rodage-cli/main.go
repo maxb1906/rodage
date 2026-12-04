@@ -9,6 +9,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/maxb1906/rodage/internal/battery"
+	"github.com/maxb1906/rodage/internal/gpu"
 	"log"
 	"math"
 	"os"
@@ -150,8 +152,14 @@ func cmdInfo(args []string) int {
 	si := sensors.Describe(src)
 	s := src.Read()
 	devs, _ := disk.ListDevices()
+	gpus := gpu.Inventory()
+	bs, berr := battery.Read()
 	if *asJSON {
-		json.NewEncoder(os.Stdout).Encode(map[string]any{"system": in, "sensors": si, "sample": s, "disks": devs})
+		out := map[string]any{"system": in, "sensors": si, "sample": s, "disks": devs, "gpus": gpus}
+		if berr == nil {
+			out["battery"] = bs
+		}
+		json.NewEncoder(os.Stdout).Encode(out)
 		return 0
 	}
 	r := &report.Report{System: in, Mode: "bench", Profile: "bench"}
@@ -165,6 +173,14 @@ func cmdInfo(args []string) int {
 	if s.FreqMHz == s.FreqMHz {
 		fmt.Printf("%-24s %.0f MHz\n", i18n.T(lang, "r.freq"), s.FreqMHz)
 	}
+	for _, g := range gpus {
+		fmt.Printf("%-24s %s %s %s\n", i18n.T(lang, "comp.gpu"), g.Name, g.Driver, g.DriverDate)
+	}
+	if berr == nil && in.HasBattery {
+		w := battery.Analyze([]battery.Sample{bs})
+		fmt.Printf("%-24s %.0f %% · %.1f / %.1f Wh · %.1f %%\n", i18n.T(lang, "comp.battery"), bs.Pct(), float64(bs.FullMWh)/1000, float64(bs.DesignMWh)/1000, w.WearPct)
+	}
+	fmt.Println(i18n.T(lang, "cli.atelier"))
 	fmt.Println()
 	printDisks(devs)
 	return 0

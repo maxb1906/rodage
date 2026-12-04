@@ -17,6 +17,9 @@ Windows et Linux, x64 et ARM64. Un seul binaire, aucun pilote embarqué, aucune 
 | **Mémoire vive** | 87 % de la RAM libre, verrouillée (`mlock` / `VirtualLock`). Motifs : adresse dans la cellule, walking ones/zeros, moving inversions (fixes et aléatoires). Compteurs ECC (EDAC sous Linux, WHEA sous Windows). |
 | **Disque** | Mode fichier sans risque (`O_DIRECT` / `FILE_FLAG_NO_BUFFERING`) : séquentiel 1 Mo, aléatoire 4K QD1 / QD32, latences p99, chute après saturation du cache SLC, relecture vérifiée de chaque bloc. SMART / santé NVMe avant et après. Plafond d'écriture pour préserver l'endurance. Mode brut destructif optionnel (voir plus bas). |
 | **Réseau** | Protocole maison entre deux machines Rodage : TCP multi-flux et UDP (pertes, gigue) dans les deux sens, stabilité du lien (renégociations, erreurs de la carte). |
+| **Carte graphique** (onglet Atelier) | Inventaire (WMI `Win32_VideoController`), charge WebGL2 du GPU avec vérification de l'image chaque seconde : un motif entier déterministe est relu (`readPixels`) et comparé à la référence calculée en Go ; perte de contexte (réinitialisation du pilote) détectée. |
+| **Batterie** (onglet Atelier) | Usure (pleine charge / capacité d'origine) et décharge mesurée sur batterie : énergie consommée sur une plage de pourcentage → capacité réelle, puissance moyenne et autonomie estimée ; arrêt à la durée, sous un seuil, au retour du secteur ou à la demande ; charge processeur optionnelle. |
+| **Périphériques** (onglet Atelier) | Webcam, micro (vumètre), haut-parleurs gauche/droite, clavier (touches captées), pixels morts (plein écran couleurs unies) ; verdict saisi par l'opérateur et consigné dans le rapport. |
 | **Sûreté** | Arrêt d'urgence au-delà de TjMax − marge, sur batterie basse ou secteur débranché, et par watchdog si un test se fige. Un plantage complet est signalé au lancement suivant. |
 
 Deux modes :
@@ -98,6 +101,7 @@ Les noyaux NEON (`internal/cpu/kernels/kernels_arm64.s`) sont écrits à la main
 ```
 cmd/rodage-cli      CLI (automatisation, mode serveur)
 app.go, main.go     GUI Wails (liaison seulement)
+atelier.go          GUI : tests GPU, batterie, périphériques
 frontend/           interface (TypeScript, sans framework)
 internal/
   engine            orchestration : profils, phases, sûreté, rapport
@@ -106,6 +110,8 @@ internal/
   disk              E/S directes, SMART/NVMe, mode brut
   netbench          client/serveur TCP/UDP, stabilité du lien
   sensors           sondes (hwmon, MSR, PDH, PawnIO), throttling
+  gpu               inventaire GPU, vérification du rendu WebGL2
+  battery           lecture batterie, calcul de décharge
   safety            arrêt d'urgence, watchdog, marqueur de plantage
   report            verdict, HTML, PDF, comparaison
   refdb             références locales
