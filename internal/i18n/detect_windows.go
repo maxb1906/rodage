@@ -9,5 +9,8 @@ func detectOS() Lang {
 	if r&0x3FF == 0x0C { // LANG_FRENCH
 		return FR
 	}
+	if r&0x3FF == 0x07 { // LANG_GERMAN
+		return DE
+	}
 	return EN
 }

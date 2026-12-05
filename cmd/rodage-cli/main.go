@@ -96,7 +96,7 @@ func fatal(err error) int {
 
 func newFlags(name string) *flag.FlagSet {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
-	fs.Func("lang", "fr | en", func(s string) error { lang = i18n.Parse(s); return nil })
+	fs.Func("lang", "fr | nl | en | de", func(s string) error { lang = i18n.Parse(s); return nil })
 	return fs
 }
 
@@ -508,7 +508,7 @@ func cmdReport(args []string) int {
 	html := fs.String("html", "", "fichier HTML à produire")
 	pdf := fs.String("pdf", "", "fichier PDF à produire")
 	if err := fs.Parse(reorder(args)); err != nil || fs.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage : rodage-cli report [-html f.html] [-pdf f.pdf] [-lang fr|nl|en] rapport.json")
+		fmt.Fprintln(os.Stderr, "usage : rodage-cli report [-html f.html] [-pdf f.pdf] [-lang fr|nl|en|de] rapport.json")
 		return exitUsage
 	}
 	r, err := report.Load(fs.Arg(0))

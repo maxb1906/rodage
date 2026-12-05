@@ -22,7 +22,7 @@ func TestWorkshopEvaluate(t *testing.T) {
 	keys := map[string]Severity{}
 	for _, f := range r.Findings {
 		keys[f.Key] = f.Severity
-		for _, l := range []i18n.Lang{i18n.FR, i18n.NL, i18n.EN} {
+		for _, l := range []i18n.Lang{i18n.FR, i18n.NL, i18n.EN, i18n.DE} {
 			if txt := f.Text(l); strings.Contains(txt, "%!") || strings.Contains(txt, "dev.") || strings.HasPrefix(txt, "f.") {
 				t.Errorf("%s/%s : %q", f.Key, l, txt)
 			}

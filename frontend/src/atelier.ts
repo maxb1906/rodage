@@ -43,9 +43,47 @@ const D: Record<string, [string, string, string]> = {
   'stop': ['Arrêter', 'Stoppen', 'Stop'],
   'start': ['Démarrer', 'Starten', 'Start'],
 };
+const DE: Record<string, string> = {
+  "title": "Werkstatt",
+  "intro": "Geführte Tests: Grafikkarte, Akku und Peripherie. Das Ergebnis wird als Rodage-Bericht gespeichert.",
+  "gpu": "Grafikkarte (WebGL2)",
+  "gpu.d": "Belastet die GPU und prüft jede Sekunde das berechnete Bild.",
+  "gpu.start": "Starten",
+  "gpu.stop": "Anhalten",
+  "gpu.nowebgl": "WebGL2 in diesem Fenster nicht verfügbar",
+  "gpu.stat": "{s} s · {fps} fps · {c} Prüfungen · {b} fehlgeschlagen",
+  "gpu.lost": "Grafikkontext verloren (Treiberzurücksetzung)",
+  "bat": "Akku: gemessene Entladung",
+  "bat.d": "Im Akkubetrieb (Netzteil abgezogen). Messung alle 30 s.",
+  "bat.none": "Kein lesbarer Akku",
+  "bat.now": "Ladung {p} % · voll {f} Wh · Nennwert {d} Wh · {ac}",
+  "bat.ac": "am Netz",
+  "bat.dc": "im Akkubetrieb",
+  "bat.min": "Höchstdauer (min)",
+  "bat.stop": "Anhalten unter (%)",
+  "bat.load": "CPU-Last (die Hälfte der Kerne)",
+  "bat.run": "{m} min · {e} Wh verbraucht · {w} W · geschätzte Laufzeit {r} min",
+  "dev": "Peripherie",
+  "dev.webcam": "Webcam",
+  "dev.mic": "Mikrofon",
+  "dev.speakers": "Lautsprecher",
+  "dev.keyboard": "Tastatur",
+  "dev.pixels": "Bildschirm (tote Pixel)",
+  "try": "Ausprobieren",
+  "left": "Links",
+  "right": "Rechts",
+  "keys": "Gedrückte Tasten: {n}",
+  "pixels.help": "Vollbild: Klick = nächste Farbe, Esc = beenden",
+  "ok": "Funktioniert",
+  "ko": "Defekt",
+  "note": "Anmerkung",
+  "save": "Werkstattbericht speichern",
+  "stop": "Anhalten",
+  "start": "Starten",
+};
 function tr(k: string, v: Record<string, unknown> = {}): string {
-  const i = lang() === 'nl' ? 1 : lang() === 'en' ? 2 : 0;
-  return (D[k]?.[i] ?? k).replace(/\{(\w+)\}/g, (_, n) => String(v[n] ?? ''));
+  const i = lang() === 'nl' ? 1 : lang() === 'en' || lang() === 'de' ? 2 : 0;
+  return ((lang() === 'de' ? DE[k] : undefined) ?? D[k]?.[i] ?? k).replace(/\{(\w+)\}/g, (_, n) => String(v[n] ?? ''));
 }
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
